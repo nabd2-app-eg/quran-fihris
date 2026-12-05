@@ -1,4 +1,4 @@
-const CACHE_NAME = "quran-fihris-cache-v1.0.2";
+const CACHE_NAME = "quran-fihris-cache-v1.0.3";
 const ASSETS_TO_CACHE = ["./", "./index.html", "./manifest.json", "./sw.js", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
