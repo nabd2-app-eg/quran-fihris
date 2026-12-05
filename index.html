@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="فهرس القرآن" />
+  <title>فهرس القرآن الكريم</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --bg: linear-gradient(160deg, #f0fdfa 0%, #ecfdf5 45%, #fffbeb 100%);
+      --teal: #0f766e; --teal-dark: #115e59; --green: #059669; --gold: #f59e0b;
+      --text: #0f172a; --muted: #475569; --qsize: 1.45rem;
+      --shadow: 0 10px 28px -8px rgba(15, 118, 110, 0.28), 0 4px 10px -4px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 18px; padding-bottom: 24px; }
+    .app { max-width: 780px; margin: 0 auto; padding: 12px; }
+    .banner { background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #14b8a6 100%); color: #fff; border-radius: 24px; padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; position: relative; overflow: hidden; }
+    .banner::after { content: ""; position: absolute; left: -40px; top: -40px; width: 160px; height: 160px; border: 14px solid rgba(253, 230, 138, 0.18); transform: rotate(45deg); border-radius: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+    .brand img { width: 64px; height: 64px; border-radius: 16px; box-shadow: 0 6px 16px rgba(0,0,0,0.25); flex-shrink: 0; }
+    .brand h1 { margin: 0; font-size: 1.8rem; font-weight: 900; line-height: 1.25; text-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    .brand h1 .ver { font-size: 0.55em; font-weight: 700; opacity: 0.92; white-space: nowrap; }
+    .brand p { margin: 2px 0 0; font-size: 0.95rem; font-weight: 700; color: #fef9c3; }
+    .card { background: #fff; border-radius: 20px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow); border: 1px solid #e2e8f0; }
+    .card h2 { margin: 0 0 8px; font-size: 1.1rem; font-weight: 900; color: var(--teal-dark); }
+    .search-card { border: 2px solid #99f6e4; }
+    #q { width: 100%; padding: 16px; font-size: 1.3rem; border: 3px solid #99f6e4; border-radius: 16px; font-family: inherit; background: #f0fdfa; }
+    #q:focus, .field:focus { outline: none; border-color: var(--teal); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+    .field { flex: 1; min-width: 110px; padding: 12px; font-size: 1.05rem; border: 2px solid #cbd5e1; border-radius: 12px; font-family: inherit; background: #fff; }
+    .info { margin: 10px 2px 0; font-size: 1rem; font-weight: 700; color: var(--muted); line-height: 1.7; }
+    .btn { border: 0; border-radius: 14px; padding: 12px 16px; font-size: 1.05rem; font-weight: 800; font-family: inherit; cursor: pointer; color: #fff; background: linear-gradient(120deg, #0f766e, #059669); }
+    .btn.block { display: block; width: 100%; }
+    .btn.soft { background: #e2e8f0; color: #1e293b; }
+    .btn.wa { background: #16a34a; }
+    .btn.gold { background: linear-gradient(120deg, #f59e0b, #d97706); }
+    .btn:disabled { opacity: 0.6; }
+    .fs-btn { width: 46px; padding: 10px 0; }
+    .progress { height: 14px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 10px; display: none; }
+    .progress > div { height: 100%; width: 0; background: linear-gradient(90deg, #14b8a6, #f59e0b); transition: width 0.2s; }
+    details summary { cursor: pointer; font-weight: 900; font-size: 1.1rem; color: var(--teal-dark); list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    .surah-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; max-height: 340px; overflow-y: auto; }
+    .surah-btn { text-align: right; border: 1px solid #99f6e4; background: #f0fdfa; border-radius: 12px; padding: 8px 10px; font-family: inherit; font-size: 0.95rem; font-weight: 700; color: var(--teal-dark); cursor: pointer; }
+    .surah-btn small { display: block; color: var(--muted); font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { border: 1px solid #fde68a; background: #fffbeb; border-radius: 99px; padding: 6px 14px; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; color: #92400e; }
+    .result { display: block; width: 100%; text-align: right; background: #fff; border: 1px solid #cbd5e1; border-right: 6px solid var(--teal); border-radius: 16px; padding: 12px 14px; margin: 10px 0; font-family: inherit; color: inherit; cursor: pointer; box-shadow: 0 4px 12px -6px rgba(15,23,42,0.15); }
+    .result:active { background: #f0fdfa; }
+    .sr-meta { font-size: 0.95rem; font-weight: 800; color: var(--teal-dark); margin-bottom: 4px; }
+    .sr-text, .full-text { font-size: var(--qsize); line-height: 2.15; font-family: "Amiri", "Scheherazade New", "Traditional Arabic", "Cairo", serif; }
+    mark { background: #fde68a; color: inherit; border-radius: 5px; padding: 0 2px; }
+    .list-head { font-weight: 900; font-size: 1.15rem; color: var(--teal-dark); margin: 4px 2px; }
+    .num { display: inline-block; min-width: 28px; text-align: center; background: var(--teal); color: #fff; border-radius: 99px; font-size: 0.8rem; padding: 0 6px; margin-left: 6px; font-family: "Cairo", sans-serif; }
+    .full-card { border: 3px solid #fde047; background: #fffdf5; }
+    .full-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 900; color: var(--teal-dark); font-size: 1.15rem; margin-bottom: 6px; }
+    .hidden { display: none; }
+    .hint-box { background: #f0fdfa; border: 1px dashed var(--teal); border-radius: 14px; padding: 10px 12px; margin-top: 10px; line-height: 1.9; font-weight: 700; font-size: 0.98rem; }
+    .source { font-size: 0.9rem; color: var(--muted); line-height: 1.8; }
+    .footer { background: linear-gradient(135deg, #134e4a, #0f172a); color: #fff; border-radius: 20px; padding: 16px; text-align: center; font-weight: 800; line-height: 1.9; }
+    .footer .dua { color: #fde047; }
+    .status-dot { font-weight: 800; }
+    @media (min-width: 700px) { body { font-size: 19px; } .brand h1 { font-size: 2.2rem; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="banner">
+      <div class="brand">
+        <img src="icon.svg" alt="شعار فهرس القرآن الكريم" />
+        <div>
+          <h1>فهرس القرآن الكريم <span class="ver">v1.0.0</span></h1>
+          <p>اكتب كلمة أو جزء من آية، وشوف هي في أنهي سورة وأنهي آية</p>
+        </div>
+      </div>
+    </header>
+
+    <section class="card search-card">
+      <input type="search" id="q" placeholder="🔎 اكتب حرفين أو أكثر… مثال: الرحمن" autocomplete="off" />
+      <div class="info" id="info">البحث بدون تشكيل وبدون همزات. «الرحمن» تلاقي «الرَّحْمَٰنِ».</div>
+      <div class="row">
+        <input type="text" id="goText" class="field" placeholder="اذهب إلى… مثال: البقرة 255" autocomplete="off" />
+        <button class="btn" id="goTextBtn" type="button">اذهب</button>
+      </div>
+      <div class="row">
+        <select id="goSurah" class="field"><option value="">اختر السورة</option></select>
+        <input type="number" id="goAyah" class="field" min="1" placeholder="رقم الآية" style="max-width:130px" />
+        <button class="btn" id="goSelBtn" type="button">اذهب</button>
+      </div>
+      <div class="row">
+        <span style="font-weight:800">حجم الخط:</span>
+        <button class="btn soft fs-btn" id="fsMinus" type="button" aria-label="تصغير الخط">أ−</button>
+        <button class="btn soft fs-btn" id="fsPlus" type="button" aria-label="تكبير الخط">أ+</button>
+      </div>
+    </section>
+
+    <section class="card" id="downloadCard">
+      <button class="btn block" id="downloadBtn" type="button">⬇️ تحميل القرآن (مرة واحدة، وبعدها بدون نت)</button>
+      <div class="progress" id="progress"><div id="bar"></div></div>
+      <div class="info" id="dlStatus">حالة القرآن: جاري الفحص...</div>
+      <div class="info" id="netStatus"></div>
+    </section>
+
+    <section class="card">
+      <details id="surahDetails">
+        <summary>📖 فهرس السور (114 سورة)</summary>
+        <div class="surah-grid" id="surahGrid"></div>
+      </details>
+    </section>
+
+    <section class="card hidden" id="recentCard">
+      <h2>🕘 آخر عمليات البحث</h2>
+      <div class="chips" id="chips"></div>
+      <div class="row"><button class="btn soft" id="clearRecent" type="button">مسح السجل</button></div>
+    </section>
+
+    <section class="card full-card hidden" id="fullCard">
+      <div class="full-head"><span id="fullTitle"></span><button class="btn soft" id="fullClose" type="button" style="padding:6px 12px">إغلاق ✕</button></div>
+      <div class="full-text" id="fullText"></div>
+      <div class="row">
+        <button class="btn" id="copyBtn" type="button">📋 نسخ</button>
+        <button class="btn wa" id="waBtn" type="button">📲 مشاركة على واتساب</button>
+      </div>
+      <div class="info" id="copyMsg"></div>
+    </section>
+
+    <section id="results"></section>
+
+    <section class="card" id="installCard">
+      <button class="btn gold block" id="installBtn" type="button">📲 إضافة إلى الشاشة الرئيسية</button>
+      <div class="hint-box hidden" id="installHint"></div>
+    </section>
+
+    <section class="card source">
+      <strong>المصدر:</strong> نص القرآن الكريم (الرسم العثماني) من مشروع تنزيل (Tanzil) عبر
+      <strong>api.alquran.cloud</strong>. التحميل بيتم مرة واحدة، وكل البحث بعد كده بيتم على جهازك بدون إنترنت.
+    </section>
+
+    <footer class="footer">
+      <div><strong>حقوق الملكية الفكرية محفوظة للمطور: م/ عبدالرحمن قطب الدبيس</strong></div>
+      <div class="dua">🤲 التطبيق مجاني بالكامل لوجه الله تعالى — نسألكم خالص الدعاء لـ م/ عبدالرحمن قطب الدبيس</div>
+    </footer>
+  </div>
+
+  <script>
+    const SOURCE_URL = "https://api.alquran.cloud/v1/quran/quran-uthmani";
+    const STORAGE_KEY = "quran_fihris_data_v1", RECENT_KEY = "quran_fihris_recent_v1", FS_KEY = "quran_fihris_fs_v1";
+    const MAX_SHOW = 50, BISMILLAH_NORM = "بسم لله لرحمن لرحيم";
+    let ayat = null, index = null, surahs = null; // surahs: [{n,name,key,first,count}]
+    let lastQuery = "", shown = 0, found = [], currentAyah = -1, deferredInstall = null;
+    const $ = (id) => document.getElementById(id);
+
+    function normalizeArabic(text) {
+      return (text || "")
+        .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08FF\u0640]/g, "")
+        .replace(/[\u0671\u0622\u0623\u0625]/g, "\u0627")
+        .replace(/\u0649|\u06CC/g, "\u064A").replace(/\u06A9/g, "\u0643")
+        .replace(/\u0624/g, "\u0648").replace(/\u0626/g, "\u064A").replace(/\u0621/g, "")
+        .replace(/\u0629/g, "\u0647")
+        .replace(/[^\u0621-\u064A\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+    // نشيل الألف كمان عشان «العالمين» تلاقي «ٱلْعَٰلَمِينَ» (الألف الخنجرية في الرسم العثماني)
+    function sn(t) {
+      // الرسم العثماني: واو بعدها ألف خنجرية (الصلوٰة) = ألف عادية، والياء/الواو الصغيرة حروف عادية
+      const pre = (t || "").replace(/\u0648\u0670/g, "\u0627").replace(/\u06E5/g, "\u0648").replace(/[\u06E6\u06E7]/g, "\u064A");
+      return normalizeArabic(pre).replace(/\u0627/g, "").replace(/\s+/g, " ").trim();
+    }
+    function digitsToEn(s) { return (s || "").replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0)); }
+
+    function parseQuran(list) {
+      const out = [];
+      list.forEach((s) => s.ayahs.forEach((a) => {
+        let t = a.text;
+        if (a.numberInSurah === 1 && s.number !== 1) {
+          const ws = t.split(/\s+/).filter(Boolean);
+          if (ws.length > 4 && sn(ws.slice(0, 4).join(" ")) === BISMILLAH_NORM) t = ws.slice(4).join(" ");
+        }
+        out.push({ s: s.number, name: s.name, a: a.numberInSurah, t: t });
+      }));
+      return out;
+    }
+    function buildIndex() {
+      index = ayat.map((x) => sn(x.t));
+      surahs = [];
+      ayat.forEach((x, i) => {
+        if (!surahs[x.s - 1]) surahs[x.s - 1] = { n: x.s, name: x.name, key: sn(x.name).replace(/^سوره\s*/, "").replace(/\s/g, ""), first: i, count: 0 };
+        surahs[x.s - 1].count++;
+      });
+      const grid = $("surahGrid"), sel = $("goSurah");
+      grid.innerHTML = ""; sel.innerHTML = '<option value="">اختر السورة</option>';
+      surahs.forEach((s) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "surah-btn";
+        b.textContent = s.n + ". " + s.name.replace(/^سُورَةُ\s*/, "");
+        const sm = document.createElement("small"); sm.textContent = s.count + " آية"; b.appendChild(sm);
+        b.addEventListener("click", () => showSurah(s.n));
+        grid.appendChild(b);
+        const o = document.createElement("option"); o.value = s.n; o.textContent = s.n + ". " + s.name.replace(/^سُورَةُ\s*/, ""); sel.appendChild(o);
+      });
+    }
+
+    function setStatus(m) { $("dlStatus").textContent = m; }
+    function updateNet() {
+      $("netStatus").textContent = navigator.onLine ? "" : (ayat ? "أنت غير متصل بالنت، والبحث شغال عادي ✅" : "⚠️ أنت غير متصل بالنت والقرآن لسه غير محمّل. اتصل بالنت مرة واحدة واضغط التحميل.");
+    }
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (Array.isArray(d) && d.length === 6236) { ayat = d; buildIndex(); setStatus("حالة القرآن: محمّل بالكامل ✅ (يعمل بدون نت)"); $("downloadBtn").textContent = "🔄 إعادة تحميل القرآن"; return; }
+        }
+      } catch (e) {}
+      setStatus("حالة القرآن: غير محمّل. اضغط زر التحميل مرة واحدة.");
+    }
+    async function download() {
+      const btn = $("downloadBtn"), prog = $("progress"), bar = $("bar");
+      if (!navigator.onLine) { setStatus("⚠️ لا يوجد اتصال بالنت. اتصل بالنت وجرّب تاني."); return; }
+      btn.disabled = true; prog.style.display = "block"; bar.style.width = "3%"; setStatus("جاري تحميل القرآن…");
+      try {
+        const res = await fetch(SOURCE_URL);
+        if (!res.ok) throw new Error("http");
+        const total = Number(res.headers.get("content-length")) || 0;
+        const reader = res.body.getReader(), chunks = []; let got = 0;
+        for (;;) {
+          const r = await reader.read(); if (r.done) break;
+          chunks.push(r.value); got += r.value.length;
+          if (total) { bar.style.width = Math.min(95, Math.round(got / total * 95)) + "%"; setStatus("جاري التحميل… " + Math.round(got / total * 100) + "%"); }
+          else { bar.style.width = Math.min(90, 5 + got / 40000) + "%"; setStatus("جاري التحميل… " + (got / 1048576).toFixed(1) + " ميجا"); }
+        }
+        const all = new Uint8Array(got); let off = 0; chunks.forEach((c) => { all.set(c, off); off += c.length; });
+        const json = JSON.parse(new TextDecoder("utf-8").decode(all));
+        if (!json || !json.data || !Array.isArray(json.data.surahs)) throw new Error("data");
+        const parsed = parseQuran(json.data.surahs);
+        if (parsed.length !== 6236) throw new Error("count");
+        setStatus("جاري تجهيز الفهرس…"); bar.style.width = "97%";
+        ayat = parsed; buildIndex();
+        let saved = true; try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch (e) { saved = false; }
+        bar.style.width = "100%";
+        setStatus(saved ? "حالة القرآن: محمّل بالكامل ✅ (يعمل بدون نت)" : "القرآن اتحمّل لكن الجهاز ما قدرش يحفظه. هيشتغل طول ما الصفحة مفتوحة.");
+        btn.textContent = "🔄 إعادة تحميل القرآن"; updateNet();
+        if ($("q").value.trim()) runSearch();
+      } catch (err) { bar.style.width = "0%"; setStatus("تعذر التحميل. تأكد من النت وجرّب تاني."); }
+      finally { btn.disabled = false; setTimeout(() => { prog.style.display = "none"; }, 1500); }
+    }
+
+    function markedWords(text, q) {
+      const words = [];
+      text.split(/\s+/).forEach((w) => { if (!w) return; const n = sn(w); if (n) words.push({ w: w, n: n }); });
+      const joined = words.map((x) => x.n).join(" "), marks = new Array(words.length).fill(false);
+      const at = q ? joined.indexOf(q) : -1;
+      if (at >= 0) { let off = 0; words.forEach((x, i) => { const s = off, e = off + x.n.length; if (s < at + q.length && e > at) marks[i] = true; off = e + 1; }); }
+      return { words: words, marks: marks };
+    }
+    function fill(el, text, q, shorten) {
+      const m = markedWords(text, q); let from = 0, to = m.words.length;
+      if (shorten && to > 14) { const first = Math.max(0, m.marks.indexOf(true)); from = Math.max(0, first - 5); to = Math.min(to, from + 12); }
+      if (from > 0) el.appendChild(document.createTextNode("… "));
+      for (let i = from; i < to; i++) {
+        if (m.marks[i]) { const mk = document.createElement("mark"); mk.textContent = m.words[i].w; el.appendChild(mk); }
+        else el.appendChild(document.createTextNode(m.words[i].w));
+        el.appendChild(document.createTextNode(" "));
+      }
+      if (to < m.words.length) el.appendChild(document.createTextNode("…"));
+    }
+
+    function addRecent(raw) {
+      raw = (raw || "").trim(); if (raw.length < 2) return;
+      let list = []; try { list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (e) {}
+      list = [raw].concat(list.filter((x) => x !== raw)).slice(0, 8);
+      try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch (e) {}
+      renderRecent();
+    }
+    function renderRecent() {
+      let list = []; try { list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (e) {}
+      const box = $("chips"); box.innerHTML = "";
+      $("recentCard").classList.toggle("hidden", list.length === 0);
+      list.forEach((t) => {
+        const c = document.createElement("button"); c.type = "button"; c.className = "chip"; c.textContent = t;
+        c.addEventListener("click", () => { $("q").value = t; runSearch(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+        box.appendChild(c);
+      });
+    }
+
+    function openFull(i, q) {
+      currentAyah = i; const x = ayat[i];
+      $("fullTitle").textContent = x.name + " — سورة رقم " + x.s + " — آية " + x.a;
+      const box = $("fullText"); box.textContent = ""; fill(box, x.t, q || "", false);
+      $("copyMsg").textContent = "";
+      const card = $("fullCard"); card.classList.remove("hidden"); card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function shareText() {
+      const x = ayat[currentAyah];
+      return "﴿" + x.t + "﴾\n[" + x.name + " — سورة رقم " + x.s + " — آية " + x.a + "]\n(فهرس القرآن الكريم)";
+    }
+    async function copyAyah() {
+      const t = shareText();
+      try { await navigator.clipboard.writeText(t); $("copyMsg").textContent = "تم النسخ ✅"; }
+      catch (e) {
+        try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); $("copyMsg").textContent = ok ? "تم النسخ ✅" : "تعذر النسخ. انسخ النص يدويًا."; }
+        catch (e2) { $("copyMsg").textContent = "تعذر النسخ. انسخ النص يدويًا."; }
+      }
+    }
+    function shareWhatsApp() { window.open("https://wa.me/?text=" + encodeURIComponent(shareText()), "_blank"); }
+
+    function renderMore() {
+      const box = $("results"), old = $("moreBtn"); if (old) old.remove();
+      const end = Math.min(found.length, shown + MAX_SHOW);
+      for (let k = shown; k < end; k++) {
+        const i = found[k], x = ayat[i], q = lastQuery;
+        const b = document.createElement("button"); b.type = "button"; b.className = "result";
+        const meta = document.createElement("div"); meta.className = "sr-meta"; meta.textContent = x.name + " (سورة " + x.s + ") — آية " + x.a;
+        const tx = document.createElement("div"); tx.className = "sr-text"; fill(tx, x.t, q, true);
+        b.appendChild(meta); b.appendChild(tx);
+        b.addEventListener("click", () => { addRecent($("q").value); openFull(i, q); });
+        box.appendChild(b);
+      }
+      shown = end;
+      if (shown < found.length) {
+        const mb = document.createElement("button"); mb.id = "moreBtn"; mb.type = "button"; mb.className = "btn soft block";
+        mb.textContent = "عرض " + Math.min(MAX_SHOW, found.length - shown) + " نتيجة أخرى"; mb.addEventListener("click", renderMore); box.appendChild(mb);
+      }
+      $("info").textContent = "عدد النتائج: " + found.length + (found.length > MAX_SHOW ? " — معروض " + shown : "");
+    }
+    function needData() { if (ayat) return false; $("info").textContent = navigator.onLine ? "حمّل القرآن الأول بزر «تحميل القرآن»." : "⚠️ أنت غير متصل والقرآن غير محمّل. اتصل بالنت مرة واحدة واضغط التحميل."; return true; }
+    function runSearch() {
+      const raw = $("q").value.trim(), info = $("info"), box = $("results");
+      box.innerHTML = ""; found = []; shown = 0;
+      if (!raw) { info.textContent = "البحث بدون تشكيل وبدون همزات. «الرحمن» تلاقي «الرَّحْمَٰنِ»."; return; }
+      if (needData()) return;
+      const q = sn(raw);
+      if (q.replace(/\s/g, "").length < 2) { info.textContent = "اكتب حرفين عربيين على الأقل."; return; }
+      lastQuery = q;
+      for (let i = 0; i < index.length; i++) if (index[i].indexOf(q) !== -1) found.push(i);
+      if (!found.length) { info.textContent = "لا توجد نتائج لـ «" + raw + "»."; return; }
+      renderMore();
+    }
+
+    function showSurah(n) {
+      if (needData()) return;
+      const s = surahs[n - 1], box = $("results"); box.innerHTML = ""; $("surahDetails").open = false;
+      const head = document.createElement("div"); head.className = "list-head"; head.textContent = s.name + " — سورة رقم " + s.n + " — " + s.count + " آية"; box.appendChild(head);
+      const frag = document.createDocumentFragment();
+      for (let k = 0; k < s.count; k++) {
+        const i = s.first + k, b = document.createElement("button"); b.type = "button"; b.className = "result";
+        const tx = document.createElement("div"); tx.className = "sr-text";
+        const nm = document.createElement("span"); nm.className = "num"; nm.textContent = ayat[i].a; tx.appendChild(nm); tx.appendChild(document.createTextNode(ayat[i].t));
+        b.appendChild(tx); b.addEventListener("click", () => openFull(i, "")); frag.appendChild(b);
+      }
+      box.appendChild(frag); $("info").textContent = "اضغط على أي آية لفتحها كاملة.";
+      head.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function goTo(surahNo, ayahNo) {
+      if (needData()) return;
+      const s = surahs[surahNo - 1]; if (!s) { $("info").textContent = "السورة غير موجودة."; return; }
+      if (!ayahNo) { showSurah(surahNo); return; }
+      if (ayahNo < 1 || ayahNo > s.count) { $("info").textContent = "سورة " + s.name.replace(/^سُورَةُ\s*/, "") + " فيها " + s.count + " آية فقط."; return; }
+      $("results").innerHTML = ""; openFull(s.first + ayahNo - 1, ""); $("info").textContent = "تم فتح الآية.";
+    }
+    function goFromText() {
+      if (needData()) return;
+      const raw = digitsToEn($("goText").value);
+      const m = raw.match(/\d+/g) || [];
+      const name = sn(raw.replace(/\d+/g, " ")).replace(/^سوره\s*/, "").replace(/\s/g, "");
+      let sNo = 0, aNo = 0;
+      if (name) {
+        let hit = surahs.find((s) => s.key === name) || surahs.find((s) => s.key.indexOf(name) !== -1);
+        if (!hit) { $("info").textContent = "ما لقيتش سورة بالاسم ده. جرّب اسم تاني أو اختار من القايمة."; return; }
+        sNo = hit.n; aNo = m.length ? Number(m[0]) : 0;
+      } else if (m.length) { sNo = Number(m[0]); aNo = m.length > 1 ? Number(m[1]) : 0; if (sNo < 1 || sNo > 114) { $("info").textContent = "رقم السورة من 1 إلى 114."; return; } }
+      else { $("info").textContent = "اكتب اسم السورة ورقم الآية، مثال: البقرة 255"; return; }
+      goTo(sNo, aNo);
+    }
+
+    function applyFs(v) { document.documentElement.style.setProperty("--qsize", v + "rem"); }
+    function changeFs(d) {
+      let v = Number(localStorage.getItem(FS_KEY)) || 1.45; v = Math.min(2.4, Math.max(1.0, Math.round((v + d) * 100) / 100));
+      applyFs(v); try { localStorage.setItem(FS_KEY, String(v)); } catch (e) {}
+    }
+
+    function setupInstall() {
+      const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      if (standalone) { $("installCard").classList.add("hidden"); return; }
+      window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
+      $("installBtn").addEventListener("click", async () => {
+        const hint = $("installHint");
+        if (deferredInstall) { deferredInstall.prompt(); try { await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; return; }
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        hint.textContent = ios
+          ? "على الآيفون (من متصفح سفاري): اضغط زر المشاركة ⬆️ في الأسفل، ثم اختر «إضافة إلى الشاشة الرئيسية»، ثم «إضافة»."
+          : "على الأندرويد (من متصفح كروم): اضغط النقط الثلاث ⋮ فوق، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+        hint.classList.toggle("hidden");
+      });
+      window.addEventListener("appinstalled", () => $("installCard").classList.add("hidden"));
+    }
+
+    (function () {
+      let t = null; const input = $("q");
+      input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(runSearch, 200); });
+      input.addEventListener("keydown", (e) => { if (e.key === "Enter") { clearTimeout(t); runSearch(); addRecent(input.value); input.blur(); } });
+      $("downloadBtn").addEventListener("click", download);
+      $("fullClose").addEventListener("click", () => $("fullCard").classList.add("hidden"));
+      $("copyBtn").addEventListener("click", copyAyah); $("waBtn").addEventListener("click", shareWhatsApp);
+      $("goTextBtn").addEventListener("click", goFromText);
+      $("goText").addEventListener("keydown", (e) => { if (e.key === "Enter") { goFromText(); e.target.blur(); } });
+      $("goSelBtn").addEventListener("click", () => { const s = Number($("goSurah").value), a = Number($("goAyah").value); if (!s) { if (!needData()) $("info").textContent = "اختار السورة الأول."; return; } goTo(s, a || 0); });
+      $("fsPlus").addEventListener("click", () => changeFs(0.15)); $("fsMinus").addEventListener("click", () => changeFs(-0.15));
+      $("clearRecent").addEventListener("click", () => { try { localStorage.removeItem(RECENT_KEY); } catch (e) {} renderRecent(); });
+      const fs = Number(localStorage.getItem(FS_KEY)); if (fs) applyFs(fs);
+      window.addEventListener("online", updateNet); window.addEventListener("offline", updateNet);
+      loadSaved(); renderRecent(); updateNet(); setupInstall();
+      if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    })();
+  </script>
+</body>
+</html>
