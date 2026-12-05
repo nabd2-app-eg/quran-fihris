@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="فهرس القرآن" />
-  <title>فهرس القرآن الكريم</title>
+  <meta name="apple-mobile-web-app-title" content="فهرس نبض" />
+  <title>فهرس نبض القرآن الكريم</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -74,9 +74,9 @@
   <div class="app">
     <header class="banner">
       <div class="brand">
-        <img src="icon.svg" alt="شعار فهرس القرآن الكريم" />
+        <img src="icon.svg" alt="شعار فهرس نبض القرآن الكريم" />
         <div>
-          <h1>فهرس القرآن الكريم <span class="ver">v1.0.0</span></h1>
+          <h1>فهرس نبض القرآن الكريم <span class="ver">v1.0.0</span></h1>
           <p>اكتب كلمة أو جزء من آية، وشوف هي في أنهي سورة وأنهي آية</p>
         </div>
       </div>
@@ -297,7 +297,7 @@
     }
     function shareText() {
       const x = ayat[currentAyah];
-      return "﴿" + x.t + "﴾\n[" + x.name + " — سورة رقم " + x.s + " — آية " + x.a + "]\n(فهرس القرآن الكريم)";
+      return "﴿" + x.t + "﴾\n[" + x.name + " — سورة رقم " + x.s + " — آية " + x.a + "]\n(فهرس نبض القرآن الكريم)";
     }
     async function copyAyah() {
       const t = shareText();
